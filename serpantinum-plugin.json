@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "id": "eclipsefatima.ytdlp-downloader",
+  "name": "@name",
+  "version": "1.0.0",
+  "description": "@description",
+  "authors": [
+    "eclipsefatima"
+  ],
+  "license": "MIT",
+  "api": 1,
+  "icon": "󰇚",
+  "i18n": "i18n",
+  "main": "Main.qml",
+  "permissions": [
+    "exec",
+    "clipboard"
+  ],
+  "contributes": {
+    "barModules": [
+      {
+        "id": "downloader",
+        "name": "@name",
+        "icon": "󰇚",
+        "face": "BarDownloader.qml"
+      }
+    ],
+    "popups": [
+      {
+        "id": "downloader",
+        "file": "DownloaderPopup.qml",
+        "width": 380,
+        "height": 470,
+        "anchor": "bar"
+      }
+    ],
+    "launcher": [
+      {
+        "id": "downloader",
+        "file": "DownloaderLauncher.qml",
+        "name": "@launcher.name",
+        "icon": "󰇚",
+        "prefix": "dl ",
+        "global": false,
+        "tab": true,
+        "placeholder": "@launcher.placeholder"
+      }
+    ],
+    "settings": [
+      {
+        "key": "downloadDir",
+        "type": "text",
+        "label": "@settings.downloadDir",
+        "description": "@settings.downloadDirDesc",
+        "default": "~/Downloads"
+      },
+      {
+        "key": "videoQuality",
+        "type": "select",
+        "label": "@settings.videoQuality",
+        "description": "@settings.videoQualityDesc",
+        "default": "1080",
+        "options": [
+          { "value": "best", "label": "@settings.qualityBest" },
+          { "value": "1080", "label": "1080p" },
+          { "value": "720", "label": "720p" },
+          { "value": "480", "label": "480p" }
+        ]
+      },
+      {
+        "key": "audioFormat",
+        "type": "select",
+        "label": "@settings.audioFormat",
+        "description": "@settings.audioFormatDesc",
+        "default": "mp3",
+        "options": [
+          { "value": "mp3", "label": "MP3" },
+          { "value": "opus", "label": "Opus" },
+          { "value": "m4a", "label": "M4A" }
+        ]
+      },
+      {
+        "key": "watchClipboard",
+        "type": "switch",
+        "label": "@settings.watchClipboard",
+        "description": "@settings.watchClipboardDesc",
+        "default": true
+      },
+      {
+        "key": "notifyOnComplete",
+        "type": "switch",
+        "label": "@settings.notifyOnComplete",
+        "description": "@settings.notifyOnCompleteDesc",
+        "default": true
+      },
+      {
+        "key": "hideWhenIdle",
+        "type": "switch",
+        "label": "@settings.hideWhenIdle",
+        "description": "@settings.hideWhenIdleDesc",
+        "default": false
+      }
+    ]
+  }
+}
