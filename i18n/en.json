@@ -1,1 +1,60 @@
-{}
+{
+  "name": "Media downloader",
+  "description": "Detect YouTube, TikTok, X, Twitch, and Instagram links in your clipboard and download video or audio in one click with yt-dlp.",
+  "launcher": {
+    "name": "Media downloader",
+    "placeholder": "Paste a video link or pick a recent download...",
+    "cancelActive": "Cancel download",
+    "openFile": "Open file"
+  },
+  "popup": {
+    "title": "Downloads",
+    "clipboardLink": "Clipboard link",
+    "pastePlaceholder": "Paste a media link...",
+    "recent": "Recent",
+    "clear": "Clear",
+    "empty": "Copy a YouTube, TikTok, X, Twitch, or Instagram link to download it in one click."
+  },
+  "action": {
+    "video": "Video",
+    "audio": "Audio",
+    "downloadVideo": "Download video",
+    "downloadAudio": "Download audio",
+    "openFolder": "Open downloads folder"
+  },
+  "status": {
+    "downloading": "Downloading",
+    "converting": "Converting / merging...",
+    "queued": "Queued"
+  },
+  "tooltip": {
+    "idle": "Media downloader — click to open, right-click for folder",
+    "linkReady": "Link ready in clipboard"
+  },
+  "notify": {
+    "doneTitle": "Download complete",
+    "errorTitle": "Download failed"
+  },
+  "error": {
+    "noExec": "Command execution permission is required.",
+    "invalidUrl": "Please enter or copy a valid http(s) link.",
+    "noYtdlp": "yt-dlp is not installed.",
+    "noFfmpeg": "ffmpeg is required for audio conversion.",
+    "failed": "Download failed."
+  },
+  "settings": {
+    "downloadDir": "Download folder",
+    "downloadDirDesc": "Folder where finished videos and audio files are saved (supports ~).",
+    "videoQuality": "Video quality",
+    "videoQualityDesc": "Maximum resolution when downloading MP4 video.",
+    "qualityBest": "Best",
+    "audioFormat": "Audio format",
+    "audioFormatDesc": "Format used when downloading audio only.",
+    "watchClipboard": "Watch clipboard automatically",
+    "watchClipboardDesc": "Detect supported media links as soon as you copy them.",
+    "notifyOnComplete": "Notify on finish",
+    "notifyOnCompleteDesc": "Show a notification when a download finishes or fails.",
+    "hideWhenIdle": "Hide bar icon when idle",
+    "hideWhenIdleDesc": "Only show the bar module when a link is detected or a download is running."
+  }
+}
