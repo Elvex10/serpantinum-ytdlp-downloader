@@ -163,6 +163,10 @@ PluginMain {
             mode: m
         };
 
+        if (parsed.url === detectedUrl) {
+            dismissDetectedLink();
+        }
+
         if (isDownloading) {
             // Avoid duplicate identical job in queue or active
             if (activeUrl === job.url && activeMode === job.mode) return true;

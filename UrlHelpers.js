@@ -49,7 +49,6 @@ function classifySupported(url) {
     if (h === "youtube.com" || h === "www.youtube.com" || h === "m.youtube.com" || h === "music.youtube.com" || h === "youtube-nocookie.com" || h === "www.youtube-nocookie.com") {
         if (p.indexOf("/watch") === 0 && q.indexOf("v=") >= 0) return "youtube";
         if (/^\/(shorts|live|embed|v|clip)\/[^\/]+/i.test(p)) return "youtube";
-        if (p.indexOf("/playlist") === 0 && q.indexOf("list=") >= 0) return "youtube";
         return null;
     }
 
@@ -81,10 +80,8 @@ function classifySupported(url) {
         return null;
     }
     if (h === "twitch.tv" || h === "www.twitch.tv" || h === "m.twitch.tv") {
-        if (/^\/videos\/\d+/i.test(p) || /^\/[^\/]+\/clip\/[^\/]+/i.test(p) || /^\/[a-zA-Z0-9_]{2,32}\/?$/.test(p)) {
-            if (!/^\/(directory|downloads|jobs|p|settings|subscriptions|wallet|inventory|drops|turbo)\/?$/i.test(p)) {
-                return "twitch";
-            }
+        if (/^\/videos\/\d+/i.test(p) || /^\/[^\/]+\/clip\/[^\/]+/i.test(p)) {
+            return "twitch";
         }
         return null;
     }

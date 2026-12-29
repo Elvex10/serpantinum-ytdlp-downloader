@@ -367,174 +367,207 @@ Popup {
                 }
             }
 
-            // Queued items (compact)
-            Repeater {
-                model: mainObj ? mainObj.queue : []
-
-                delegate: Rectangle {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    implicitHeight: plugin.s(32)
-                    radius: root.radiusVal
-                    color: themeObj ? themeObj.surface0 : "#313244"
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: plugin.s(10)
-                        anchors.rightMargin: plugin.s(6)
-                        spacing: plugin.s(8)
-
-                        PluginIcon {
-                            text: modelData.mode === "audio" ? "󰎈" : "󰕧"
-                            font.pixelSize: plugin.s(13)
-                            color: themeObj ? themeObj.subtext0 : "#a6adc8"
-                        }
-
-                        PluginText {
-                            Layout.fillWidth: true
-                            text: plugin.t("status.queued", "Queued") + " · " + Helpers.shortUrl(modelData.url, 36)
-                            textFormat: Text.PlainText
-                            font.pixelSize: plugin.s(11)
-                            color: themeObj ? themeObj.subtext0 : "#a6adc8"
-                            elide: Text.ElideRight
-                        }
-
-                        PluginIconButton {
-                            icon: "󰅖"
-                            size: plugin.s(22)
-                            iconFontSize: plugin.s(11)
-                            accentColor: themeObj ? themeObj.surface1 : "#45475a"
-                            textColor: themeObj ? themeObj.subtext0 : "#a6adc8"
-                            onClicked: if (mainObj) mainObj.removeFromQueue(modelData.id)
-                        }
-                    }
-                }
-            }
-
-            // Recent downloads header
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: plugin.s(6)
-
-                PluginText {
-                    Layout.fillWidth: true
-                    text: plugin.t("popup.recent", "Recent")
-                    font.pixelSize: plugin.s(12)
-                    font.bold: true
-                    color: themeObj ? themeObj.subtext0 : "#a6adc8"
-                }
-
-                PluginText {
-                    visible: !!(mainObj && mainObj.history && mainObj.history.length > 0)
-                    text: plugin.t("popup.clear", "Clear")
-                    font.pixelSize: plugin.s(11)
-                    color: clearHover.hovered && themeObj ? themeObj.text : (themeObj ? themeObj.subtext0 : "#a6adc8")
-
-                    HoverHandler { id: clearHover }
-                    TapHandler {
-                        onTapped: if (mainObj) mainObj.clearHistory()
-                    }
-                }
-            }
-
-            // Recent downloads list or empty state
+            // Scrollable queue + recent downloads area
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                ColumnLayout {
-                    visible: !mainObj || !mainObj.history || mainObj.history.length === 0
-                    anchors.centerIn: parent
-                    width: parent.width - plugin.s(16)
-                    spacing: plugin.s(6)
-
-                    PluginIcon {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: "󰇚"
-                        font.pixelSize: plugin.s(26)
-                        color: themeObj ? themeObj.subtext0 : "#a6adc8"
-                        opacity: 0.65
-                    }
-
-                    PluginText {
-                        Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.WordWrap
-                        text: plugin.t("popup.empty", "Copy a YouTube, TikTok, X, Twitch, or Instagram link to download it in one click.")
-                        font.pixelSize: plugin.s(11)
-                        color: themeObj ? themeObj.subtext0 : "#a6adc8"
-                    }
-                }
-
-                ListView {
-                    visible: !!(mainObj && mainObj.history && mainObj.history.length > 0)
+                Flickable {
+                    id: scrollArea
                     anchors.fill: parent
                     clip: true
-                    spacing: plugin.s(6)
-                    model: mainObj ? mainObj.history : []
+                    contentWidth: width
+                    contentHeight: scrollCol.implicitHeight
+                    boundsBehavior: Flickable.StopAtBounds
 
-                    delegate: Rectangle {
-                        id: histRow
-                        required property var modelData
-                        width: ListView.view.width
-                        height: plugin.s(46)
-                        radius: root.radiusVal
-                        color: themeObj ? themeObj.surface0 : "#313244"
+                    ColumnLayout {
+                        id: scrollCol
+                        width: scrollArea.width
+                        spacing: plugin.s(8)
 
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: if (mainObj) mainObj.openFile(modelData.filepath, modelData.dir)
+                        // Queued items (inside scrolling view so large queues never overflow)
+                        ColumnLayout {
+                            visible: !!(mainObj && mainObj.queue && mainObj.queue.length > 0)
+                            Layout.fillWidth: true
+                            spacing: plugin.s(6)
+
+                            PluginText {
+                                Layout.fillWidth: true
+                                text: plugin.t("status.queued", "Queued") + " (" + (mainObj && mainObj.queue ? mainObj.queue.length : 0) + ")"
+                                font.pixelSize: plugin.s(12)
+                                font.bold: true
+                                color: themeObj ? themeObj.subtext0 : "#a6adc8"
+                            }
+
+                            Repeater {
+                                model: mainObj ? mainObj.queue : []
+
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    implicitHeight: plugin.s(34)
+                                    radius: root.radiusVal
+                                    color: themeObj ? themeObj.surface0 : "#313244"
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: plugin.s(10)
+                                        anchors.rightMargin: plugin.s(6)
+                                        spacing: plugin.s(8)
+
+                                        PluginIcon {
+                                            text: modelData.mode === "audio" ? "󰎈" : "󰕧"
+                                            font.pixelSize: plugin.s(13)
+                                            color: themeObj ? themeObj.subtext0 : "#a6adc8"
+                                        }
+
+                                        PluginText {
+                                            Layout.fillWidth: true
+                                            text: Helpers.shortUrl(modelData.url, 40)
+                                            textFormat: Text.PlainText
+                                            font.pixelSize: plugin.s(11)
+                                            color: themeObj ? themeObj.text : "#cdd6f4"
+                                            elide: Text.ElideRight
+                                        }
+
+                                        PluginIconButton {
+                                            icon: "󰅖"
+                                            size: plugin.s(22)
+                                            iconFontSize: plugin.s(11)
+                                            accentColor: themeObj ? themeObj.surface1 : "#45475a"
+                                            textColor: themeObj ? themeObj.subtext0 : "#a6adc8"
+                                            onClicked: if (mainObj) mainObj.removeFromQueue(modelData.id)
+                                        }
+                                    }
+                                }
+                            }
                         }
 
+                        // Recent downloads header
                         RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: plugin.s(10)
-                            anchors.rightMargin: plugin.s(8)
-                            spacing: plugin.s(8)
+                            Layout.fillWidth: true
+                            spacing: plugin.s(6)
+
+                            PluginText {
+                                Layout.fillWidth: true
+                                text: plugin.t("popup.recent", "Recent")
+                                font.pixelSize: plugin.s(12)
+                                font.bold: true
+                                color: themeObj ? themeObj.subtext0 : "#a6adc8"
+                            }
+
+                            PluginButton {
+                                visible: !!(mainObj && mainObj.history && mainObj.history.length > 0)
+                                text: plugin.t("popup.clear", "Clear")
+                                implicitHeight: plugin.s(26)
+                                horizontalPadding: plugin.s(10)
+                                textFontSize: plugin.s(11)
+                                accentColor: themeObj ? themeObj.surface1 : "#45475a"
+                                onClicked: if (mainObj) mainObj.clearHistory()
+                            }
+                        }
+
+                        // Empty state
+                        ColumnLayout {
+                            visible: (!mainObj || !mainObj.history || mainObj.history.length === 0) && (!mainObj || !mainObj.queue || mainObj.queue.length === 0)
+                            Layout.fillWidth: true
+                            Layout.topMargin: plugin.s(22)
+                            spacing: plugin.s(6)
 
                             PluginIcon {
-                                text: modelData.mode === "audio" ? "󰎈" : "󰕧"
-                                font.pixelSize: plugin.s(15)
-                                color: themeObj
-                                    ? (modelData.mode === "audio" ? themeObj.mauve : themeObj.green)
-                                    : "#a6e3a1"
+                                Layout.alignment: Qt.AlignHCenter
+                                text: "󰇚"
+                                font.pixelSize: plugin.s(26)
+                                color: themeObj ? themeObj.subtext0 : "#a6adc8"
+                                opacity: 0.65
                             }
 
-                            ColumnLayout {
+                            PluginText {
                                 Layout.fillWidth: true
-                                spacing: plugin.s(1)
-
-                                PluginText {
-                                    Layout.fillWidth: true
-                                    text: modelData.title || modelData.filename || Helpers.shortUrl(modelData.url, 36)
-                                    textFormat: Text.PlainText
-                                    font.pixelSize: plugin.s(12)
-                                    font.bold: true
-                                    elide: Text.ElideRight
-                                }
-
-                                PluginText {
-                                    Layout.fillWidth: true
-                                    text: {
-                                        var meta = Helpers.siteMeta(modelData.site);
-                                        var parts = [modelData.formatLabel || (modelData.mode === "audio" ? "MP3" : "MP4"), meta.label];
-                                        if (modelData.timestamp) parts.push(modelData.timestamp);
-                                        return parts.join(" · ");
-                                    }
-                                    font.pixelSize: plugin.s(10)
-                                    color: themeObj ? themeObj.subtext0 : "#a6adc8"
-                                    elide: Text.ElideRight
-                                }
+                                horizontalAlignment: Text.AlignHCenter
+                                wrapMode: Text.WordWrap
+                                text: plugin.t("popup.empty", "Copy a YouTube, TikTok, X, Twitch, or Instagram link to download it in one click.")
+                                font.pixelSize: plugin.s(11)
+                                color: themeObj ? themeObj.subtext0 : "#a6adc8"
                             }
+                        }
 
-                            PluginIconButton {
-                                icon: "󰉋"
-                                size: plugin.s(28)
-                                iconFontSize: plugin.s(14)
-                                accentColor: themeObj ? themeObj.surface1 : "#45475a"
-                                textColor: themeObj ? themeObj.text : "#cdd6f4"
-                                onClicked: if (mainObj) mainObj.openFolder(modelData.dir)
+                        // Recent downloads rows with hover feedback
+                        Repeater {
+                            model: mainObj ? mainObj.history : []
+
+                            delegate: Rectangle {
+                                id: histRow
+                                required property var modelData
+                                Layout.fillWidth: true
+                                implicitHeight: plugin.s(46)
+                                radius: root.radiusVal
+                                color: histMouse.containsMouse
+                                    ? (themeObj ? themeObj.surface1 : "#45475a")
+                                    : (themeObj ? themeObj.surface0 : "#313244")
+
+                                Behavior on color {
+                                    ColorAnimation { duration: 110 }
+                                }
+
+                                MouseArea {
+                                    id: histMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: if (mainObj) mainObj.openFile(modelData.filepath, modelData.dir)
+                                }
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: plugin.s(10)
+                                    anchors.rightMargin: plugin.s(8)
+                                    spacing: plugin.s(8)
+
+                                    PluginIcon {
+                                        text: modelData.mode === "audio" ? "󰎈" : "󰕧"
+                                        font.pixelSize: plugin.s(15)
+                                        color: themeObj
+                                            ? (modelData.mode === "audio" ? themeObj.mauve : themeObj.green)
+                                            : "#a6e3a1"
+                                    }
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: plugin.s(1)
+
+                                        PluginText {
+                                            Layout.fillWidth: true
+                                            text: modelData.title || modelData.filename || Helpers.shortUrl(modelData.url, 36)
+                                            textFormat: Text.PlainText
+                                            font.pixelSize: plugin.s(12)
+                                            font.bold: true
+                                            elide: Text.ElideRight
+                                        }
+
+                                        PluginText {
+                                            Layout.fillWidth: true
+                                            text: {
+                                                var meta = Helpers.siteMeta(modelData.site);
+                                                var parts = [modelData.formatLabel || (modelData.mode === "audio" ? "MP3" : "MP4"), meta.label];
+                                                if (modelData.timestamp) parts.push(modelData.timestamp);
+                                                return parts.join(" · ");
+                                            }
+                                            font.pixelSize: plugin.s(10)
+                                            color: themeObj ? themeObj.subtext0 : "#a6adc8"
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+
+                                    PluginIconButton {
+                                        icon: "󰉋"
+                                        size: plugin.s(28)
+                                        iconFontSize: plugin.s(14)
+                                        accentColor: themeObj ? themeObj.surface1 : "#45475a"
+                                        textColor: themeObj ? themeObj.text : "#cdd6f4"
+                                        onClicked: if (mainObj) mainObj.openFolder(modelData.dir)
+                                    }
+                                }
                             }
                         }
                     }
